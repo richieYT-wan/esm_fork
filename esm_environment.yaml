@@ -1,0 +1,31 @@
+name: esm
+channels:
+  - conda-forge
+  - bioconda
+  - pytorch
+dependencies:
+  # core
+  - python=3.12
+  - matplotlib
+  - pip
+  - uv
+  - ipykernel
+  - ipython
+  - pyyaml
+  # Template search & MSA utils; Pinned MMSeqs2 version and skipping build from source
+  - mmseqs2==16.747c6
+  - hmmer=3.4
+  - anarci=2020.4.23
+  - abnumber=0.4.4
+  # Gcloud
+  - fsspec
+  - gcsfs
+  - google-cloud-storage
+  - seaborn
+  - pip:
+      - esm[gpu]
+      - "flash_attn @ https://github.com/evolutionaryscale/wheels/releases/download/py312-pt211-cu13-sm80-90/flash_attn-2.7.4.post1-cp312-cp312-linux_x86_64.whl"
+      - frozendict
+      - frozenlist
+      - tmtools
+      - shape-complementarity
