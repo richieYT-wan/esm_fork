@@ -47,7 +47,7 @@ def parse_args():
         nargs=2,
     )
     p.add_argument(
-        "--sabdab-db", default="./search_database/sabdab_nano/sabdab_nano_db"
+        "--sabdab-db", default="~/search_database/sabdab_nano/sabdab_nano_db"
     )
     p.add_argument("--n_jobs", type=int, default=16)
     p.add_argument(
@@ -113,6 +113,13 @@ def build_predict_cmd(config, args, script_dir, output_subdir, json_stem):
     pred = config.get("predict", {})
     env = os.environ.copy()
     env["CUDA_VISIBLE_DEVICES"] = str(args.cuda_devices[0])
+    # Why: without ccd_path, esm downloads ccd.pkl from Hugging Face (a network call on every run).
+    # Absolute path, because predict.py may be started from another folder.
+    if pred.get("ccd_path"):
+        env["ESMCFOLD_CCD_PATH"] = str(Path(pred["ccd_path"]).expanduser().resolve())
+    # Why: with offline mode a missing local file fails at once and no request is sent to the HF Hub.
+    if pred.get("hf_offline"):
+        env["HF_HUB_OFFLINE"] = "1"
     root = os.environ.get("ESM_ROOT_DIR", ".")
     cmd = [sys.executable, str(script_dir / "predict.py"),
            "-i", str(args.output_dir / f"{json_stem}.json"), "-o", output_subdir,

@@ -131,3 +131,21 @@ def test_target_msas_from_opendde_checks_sequence_and_files(tmp_path):
     assert target_msas_from_opendde(js, ["AAAA"]) == [a3m]
     with pytest.raises(ValueError):
         target_msas_from_opendde(js, ["CCCC"])
+
+
+def test_predict_env_sets_ccd_path_and_offline_only_when_configured():
+    """run.py passes ccd_path and hf_offline to predict.py through environment variables, and only when set."""
+    from types import SimpleNamespace
+
+    from scripts.run import build_predict_cmd
+
+    args = SimpleNamespace(output_dir=Path("out"), cuda_devices=[0])
+    cfg = {"predict": {"ccd_path": "x/ccd.pkl", "hf_offline": True}}
+    _, env = build_predict_cmd(cfg, args, Path("scripts"), "out/x", "stem")
+    assert env["ESMCFOLD_CCD_PATH"] == str(Path("x/ccd.pkl").resolve())
+    assert env["HF_HUB_OFFLINE"] == "1"
+    _, env_default = build_predict_cmd(
+        {"predict": {}}, args, Path("scripts"), "out/x", "stem"
+    )
+    assert env_default.get("ESMCFOLD_CCD_PATH") == os.environ.get("ESMCFOLD_CCD_PATH")
+    assert env_default.get("HF_HUB_OFFLINE") == os.environ.get("HF_HUB_OFFLINE")
